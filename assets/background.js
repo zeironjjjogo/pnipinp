@@ -43,24 +43,31 @@ chrome.action.onClicked.addListener(async (tab) => {
 });
 
 chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
-    console.log("\n{\non listener");
     if (message.action === "switchWindow") {
+        console.log("onSwitchWindow");
         try {
             const now = performance.now();
             const nowClickedPiP = now - vsb_hst.current.stamp < 200;
             const latestVisibility = PiPKeepsFocus || (nowClickedPiP ? vsb_hst.before : vsb_hst.current).visible;
 
-            const srcWnd = await chrome.windows.get(g_srcTab.windowId);
+            console.log(`before windows.get: ${g_srcTab.id}`, {
+                nowClickedPiP: nowClickedPiP,
+                latestVisibility: latestVisibility
+            }, vsb_hst);
+
             const srcTab = await chrome.tabs.get(g_srcTab.id);
+            const srcWnd = await chrome.windows.get(srcTab.windowId);
 
             const doesFocusOnTab = !srcTab.active;
             const doesFocusOnWnd = message.closing || srcWnd.state === "minimized" || doesFocusOnTab || !latestVisibility;
+
+            console.log(doesFocusOnWnd ? "to Focus" : "to Hide");
 
             const updateInfo = doesFocusOnWnd ? { focused: true } : { state: "minimized" };
 
             await chrome.windows.update(srcWnd.id, updateInfo);
             if (doesFocusOnTab) {
-                await chrome.tabs.update(g_srcTab.id, { active: true });
+                await chrome.tabs.update(srcTab.id, { active: true });
             }
 
             sendResponse(updateInfo);
@@ -72,14 +79,6 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
     } else if (message.action === "onBlur" || message.action === "onFocus") {
         const now = performance.now();
         console.log(`${message.action}: ${now}`);
-        // const tmp = {
-        //     before: vsb_hst.current,
-        //     current: {
-        //         visible: message.action === "onFocus",
-        //         stamp: now
-        //     }
-        // };
-        // vsb_hst = tmp;
         vsb_hst = {
             before: vsb_hst.current,
             current: {
@@ -116,6 +115,7 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
     } else {
         console.log(`Unexpected message received: ${message.action}`);
     }
+
     if (message.closing) {
         g_srcTab = {};
         g_pipWnd = {};
@@ -131,6 +131,5 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
         };
         PiPKeepsFocus = false;
     }
-    console.log("return\n}\n.")
     return true;
 });
