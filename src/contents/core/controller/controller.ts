@@ -33,12 +33,14 @@ class PlayButton extends AButton {
     }
 };
 
-class CloseButton extends AButton {
+class TabButton extends AButton {
     constructor(doc: Document) {
         super(doc);
-        this.m_elem.classList.add("close-button");
+        // this.m_elem.classList.add("close-button");
+        this.m_elem.classList.add("tab-button");
         this.m_elem.innerHTML = `<img width="24" height="24" src="https://img.icons8.com/?size=24&id=83376&format=png&color=ffffff" class="img-button--close thema--dark" />
         <img width="24" height="24" src="https://img.icons8.com/?size=24&id=83376&format=png&color=000000" class="img-button--close thema--light" />`;
+        this.m_elem.title = chrome.i18n.getMessage("tabButtonHoverText");
     }
 };
 
@@ -144,7 +146,7 @@ export class Controller {
     private readonly m_playButton: PlayButton;
     private readonly m_timeDisplay: TimeDisplay;
     private readonly m_progressBar: ProgressBar;
-    private readonly m_closeButton: CloseButton;
+    private readonly m_tabButton: TabButton;
 
     get element(): HTMLDivElement { return this.m_ctrlerFrame; }
 
@@ -178,8 +180,8 @@ export class Controller {
         const rightSideControl = doc.createElement("div");
         rightSideControl.classList.add("controller__right");
 
-        this.m_closeButton = new CloseButton(doc);
-        rightSideControl.appendChild(this.m_closeButton.element);
+        this.m_tabButton = new TabButton(doc);
+        rightSideControl.appendChild(this.m_tabButton.element);
 
         this.m_ctrlerFrame.appendChild(leftSideControl);
         this.m_ctrlerFrame.appendChild(this.m_progressBar.element);
@@ -191,7 +193,7 @@ export class Controller {
     private initHandlers(): void {
         this.m_playButton.element.addEventListener("pointerup", this.onClickPlayBtn);
         this.m_progressBar.element.addEventListener("input", this.onSeek);
-        this.m_closeButton.element.addEventListener("pointerup", async (e) => {
+        this.m_tabButton.element.addEventListener("pointerup", async (e) => {
             console.log("clicked");
             this.m_videoCtrler.requestStopOnNextUnset(false);
             try {

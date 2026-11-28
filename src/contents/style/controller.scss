@@ -50,6 +50,9 @@
 .close-button {
     @extend %a-button;
 }
+.tab-button {
+    @extend %a-button;
+}
 
 .controller {
     @extend %unstretchable-uniform-rflex;

@@ -25,5 +25,8 @@
     },
     "clickToPlay": {
         "message": "Enable to click the player to toggle play"
+    },
+    "tabButtonHoverText": {
+        "message": "click: show/hide the tab\nCtrl+クリック: return to the tab"
     }
 }

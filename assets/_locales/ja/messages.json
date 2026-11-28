@@ -25,5 +25,8 @@
     },
     "clickToPlay": {
         "message": "プレイヤーをクリックで再生を切り替える"
+    },
+    "tabButtonHoverText": {
+        "message": "クリック: タブを表示/非表示\nCtrl+クリック: タブに戻す"
     }
 }
